@@ -47,6 +47,14 @@ docker run --rm -p 8000:8000 -e PORT=8000 webtop-lite
 
 没设 `GITHUB_TOKEN` 时脚本只打印提示、不同步，桌面照常能用。token 只出现在 push 命令里，不写进 `.git/config`。
 
+## 中文与输入法
+
+- `LANG=zh_CN.UTF-8`（镜像构建时 `locale-gen` 生成），界面和程序输出都是中文；
+- 输入法是 **fcitx5 + 拼音**（`fcitx5-chinese-addons`），随桌面一起启动（`dbus-launch` + `fcitx5 -d`）；
+- 组件：`XMODIFIERS=@im=fcitx`、`GTK_IM_MODULE=fcitx`、`QT_IM_MODULE=fcitx`——Chromium 走 GTK 模块，urxvt 走 XIM；
+- 触发键：`Ctrl+Space`、`Ctrl+Shift+Space`、`Super+Space`、`Zenkaku_Hankaku`。**浏览器会吃掉 `Ctrl+Space`**，实测 `Ctrl+Shift+Space` 一定能用；
+- 字体：`fonts-wqy-zenhei`（文泉驿正黑）负责中文渲染，urxvt 的字体串里也加了 fallback。
+
 ## 已知限制
 
 - 0.5 vCPU / 1 GB、无 GPU：只能跑终端和轻量 GUI，别指望浏览器、IDE。
