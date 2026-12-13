@@ -31,6 +31,22 @@ docker run --rm -p 8000:8000 -e PORT=8000 webtop-lite
 # 打开 http://localhost:8000
 ```
 
+## 工作目录持久化（GitHub 当磁盘）
+
+容器没有持久盘，所以把 `~/work` 同步到私有仓库 [`Linux-volume-home`](https://github.com/snakes-online/Linux-volume-home)：
+
+- 启动时 `git clone`/`pull` 到 `/tmp/home/work`，终端默认就在这个目录；
+- 每 90 秒扫一次改动，有变化就 `commit` + `push`（`/opt/home-sync.sh`）。
+
+启用需要在 Hostless 的 **Settings → Environment variables** 里加一个变量：
+
+| 变量名 | 值 |
+| --- | --- |
+| `GITHUB_TOKEN` | fine-grained PAT，**只勾选 `Linux-volume-home` 仓库**，权限给 `Contents: Read and write` |
+| `HOME_REPO`（可选） | 默认 `snakes-online/Linux-volume-home` |
+
+没设 `GITHUB_TOKEN` 时脚本只打印提示、不同步，桌面照常能用。token 只出现在 push 命令里，不写进 `.git/config`。
+
 ## 已知限制
 
 - 0.5 vCPU / 1 GB、无 GPU：只能跑终端和轻量 GUI，别指望浏览器、IDE。
