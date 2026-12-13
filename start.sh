@@ -72,9 +72,10 @@ sleep 2
   set +e
   sleep 2
   while true; do
-    ffmpeg -nostdin -loglevel warning -f pulse -i desktop.monitor \
-           -c:a aac -b:a 128k -ar 44100 -ac 2 \
-           -f adts -listen 1 http://127.0.0.1:9100/ >>/tmp/ffmpeg.log 2>&1
+    ffmpeg -nostdin -loglevel info -fflags +igndts+genpts \
+           -use_wallclock_as_timestamps 1 -f pulse -i desktop.monitor \
+           -c:a pcm_s16le -ar 44100 -ac 2 \
+           -f wav -listen 1 http://127.0.0.1:9100/ >>/tmp/ffmpeg.log 2>&1
     echo "[audio] ffmpeg 退出($?)，1 秒后重启" >> /tmp/ffmpeg.log
     sleep 1
   done
