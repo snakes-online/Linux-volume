@@ -19,6 +19,8 @@ export XDG_RUNTIME_DIR=/tmp/xdg
 
 Xvfb :1 -screen 0 1440x900x24 -nolisten tcp -ac >/tmp/xvfb.log 2>&1 &
 sleep 2
+# Xvfb 默认 keymap 不是 us，浏览器发过来的键位会整体错位（按 p 出来 o），必须显式设置
+setxkbmap -layout us -model pc105 >>/tmp/xvfb.log 2>&1 || true
 
 # 虚拟声卡：容器里没有 /dev/snd，也没有任何声音硬件。
 # 用 pulse 的空设备(null sink)接管，应用（chromium）就"有"声音输出了，
@@ -52,6 +54,8 @@ if [ ! -f "$HOME/.config/fcitx5/config" ]; then
 fi
 fcitx5 -d --replace >/tmp/fcitx5.log 2>&1
 sleep 3
+# 默认停在英文状态，否则敲字母会进拼音候选，看起来像"打不出字"
+fcitx5-remote -c >/dev/null 2>&1 || true
 
 # icewm 自带菜单是英文的，换成中文菜单，并把开始按钮写成中文
 mkdir -p "$HOME/.icewm"

@@ -9,7 +9,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     HOME="/tmp/home"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      xvfb xauth icewm x11vnc novnc websockify xterm x11-xserver-utils x11-utils x11-apps procps xfonts-base rxvt-unicode \
+      xvfb xauth icewm x11vnc novnc websockify xterm x11-xserver-utils x11-utils x11-apps x11-xkb-utils xkb-data procps xfonts-base rxvt-unicode \
       git ca-certificates \
       fonts-wqy-zenhei fonts-dejavu-core \
       locales dbus-x11 \
