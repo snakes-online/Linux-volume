@@ -29,7 +29,8 @@ http {
     root /usr/share/novnc;
 
     location / {
-      try_files $uri =404;
+      index index.html;
+      try_files $uri $uri/ =404;
     }
 
     location /websockify {
