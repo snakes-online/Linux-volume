@@ -40,6 +40,9 @@
     hls.on(window.Hls.Events.MANIFEST_PARSED, function () {
       a.play().catch(function () {});
     });
+    hls.on(window.Hls.Events.FRAG_LOADED, function () {
+      if (a.paused) a.play().catch(function () {});
+    });
     hls.on(window.Hls.Events.ERROR, function (e, data) {
       if (!data || !data.fatal) return;
       tries++;
@@ -53,9 +56,18 @@
 
   b.onclick = function () {
     a.muted = !a.muted;
-    if (!a.muted && a.paused) { a.play().catch(function () {}); }
+    if (!a.muted) {
+      if (!a.src || a.src.indexOf('/hls/') >= 0) attach();
+      if (hls) { try { hls.startLoad(); } catch (e) {} }
+      a.play().catch(function () {});
+    }
     label();
   };
+
+  // 手机/电脑切后台回来时媒体会被挂起，恢复一下
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && a.paused) a.play().catch(function () {});
+  });
 
   a.addEventListener('playing', label);
   a.addEventListener('volumechange', label);
