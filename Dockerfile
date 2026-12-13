@@ -47,7 +47,7 @@ COPY nginx.conf.tpl /opt/nginx.conf.tpl
 COPY icewm-menu /opt/icewm-menu
 COPY sound.js /usr/share/novnc/sound.js
 RUN chmod +x /opt/start.sh /opt/home-sync.sh \
- && sed -i 's#</body>#<script src="sound.js"></script></body>#' /usr/share/novnc/vnc.html
+ && sed -i 's#</body>#<script src="sound.js?v=2"></script></body>#' /usr/share/novnc/vnc.html
 
 # Hostless 注入 PORT（默认 8000），start.sh 会监听它；3000 留作本地调试
 EXPOSE 8000 3000
