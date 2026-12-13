@@ -68,7 +68,8 @@ fcitx5-remote -c >/dev/null 2>&1 || true
 # icewm 自带菜单是英文的，换成中文菜单，并把开始按钮写成中文
 mkdir -p "$HOME/.icewm"
 cp /opt/icewm-menu "$HOME/.icewm/menu"
-printf '%s\n' 'TaskBarStartMenu="菜单"' 'TaskBarShowClock=1' > "$HOME/.icewm/preferences"
+printf '%s\n' 'TaskBarStartMenu="菜单"' 'TaskBarShowClock=1' \
+  'TaskBarClockLeds=0' 'TimeFormat="%H:%M:%S"' 'TaskBarClockOnRoot=1' > "$HOME/.icewm/preferences"
 
 icewm >/tmp/icewm.log 2>&1 &
 sleep 3
