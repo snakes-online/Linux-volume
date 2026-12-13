@@ -58,6 +58,12 @@ http {
 
 
     # HLS 分片：Cloudflare 对短请求+有长度的文件完全兼容，适合实时音频
+    location /diag/ {
+        alias /tmp/diag/;
+        add_header Cache-Control "no-cache, no-store";
+        autoindex on;
+    }
+
     location /hls/ {
       alias /tmp/hls/;
       add_header Cache-Control "no-cache, no-store" always;

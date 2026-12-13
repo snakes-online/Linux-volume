@@ -18,9 +18,15 @@ chown 1000:1000 "$HOME" 2>/dev/null || true
 export XDG_RUNTIME_DIR=/tmp/xdg
 
 Xvfb :1 -screen 0 1440x900x24 -nolisten tcp -ac >/tmp/xvfb.log 2>&1 &
-sleep 2
-# Xvfb 默认 keymap 不是 us，浏览器发过来的键位会整体错位（按 p 出来 o），必须显式设置
-setxkbmap -layout us -model pc105 >>/tmp/xvfb.log 2>&1 || true
+mkdir -p /tmp/diag
+for i in 1 2 3 4 5 6 7 8 9 10; do xdpyinfo >/dev/null 2>&1 && break; sleep 1; done
+sleep 1
+# Xvfb 默认 keymap 不是 us，浏览器发过来的键位会错位/丢键（p 和空格都打不进去），必须显式设置并确认成功
+setxkbmap -layout us -model pc105 -v 10 >/tmp/diag/setxkbmap.log 2>&1
+echo "rc=$?" >>/tmp/diag/setxkbmap.log
+xmodmap -pke >/tmp/diag/xmodmap.txt 2>&1
+setxkbmap -query >/tmp/diag/xkbquery.txt 2>&1
+locale >/tmp/diag/locale.txt 2>&1
 
 # 虚拟声卡：容器里没有 /dev/snd，也没有任何声音硬件。
 # 用 pulse 的空设备(null sink)接管，应用（chromium）就"有"声音输出了，
