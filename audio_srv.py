@@ -18,8 +18,8 @@ lock = threading.Lock()
 CMD = [
     'ffmpeg', '-nostdin', '-loglevel', 'error',
     '-f', 's16le', '-ar', '44100', '-ac', '2', '-i', '/tmp/audio.fifo',
-    '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-ac', '2',
-    '-f', 'adts', 'pipe:1',
+    '-c:a', 'libmp3lame', '-b:a', '128k', '-ar', '44100', '-ac', '2',
+    '-f', 'mp3', 'pipe:1',
 ]
 
 
@@ -80,7 +80,7 @@ def serve():
             conn.settimeout(None)
             header = (
                 'HTTP/1.1 200 OK\r\n'
-                'Content-Type: audio/aac\r\n'
+                'Content-Type: audio/mpeg\r\n'
                 'Cache-Control: no-store, no-transform\r\n'
                 'Access-Control-Allow-Origin: *\r\n'
                 'Connection: close\r\n\r\n'
