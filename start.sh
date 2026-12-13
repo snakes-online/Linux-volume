@@ -66,8 +66,15 @@ x11vnc -display :1 -forever -shared -nopw -rfbport 5900 -noxdamage -o /tmp/x11vn
 sleep 2
 
 # 声音直播：pulse 空设备的 monitor -> mp3 -> 本地 9100，nginx 反代成 /audio.mp3
-ffmpeg -nostdin -f pulse -i desktop.monitor -c:a libmp3lame -b:a 128k -ar 44100 -ac 2 \
-       -f mp3 -listen 1 http://127.0.0.1:9100/ >/tmp/ffmpeg.log 2>&1 &
+# ffmpeg 的 -listen 1 只服务一个连接，客户端断开就退出，所以套一层 while 自动重来
+(
+  while true; do
+    ffmpeg -nostdin -f pulse -i desktop.monitor -c:a libmp3lame -b:a 128k -ar 44100 -ac 2 \
+           -f mp3 -listen 1 http://127.0.0.1:9100/ >>/tmp/ffmpeg.log 2>&1
+    echo "[audio] ffmpeg 退出，1 秒后重启" >> /tmp/ffmpeg.log
+    sleep 1
+  done
+) &
 
 # Hostless 只给一个端口，nginx 当总入口：静态 noVNC + /websockify + /audio.mp3
 websockify 6080 127.0.0.1:5900 >/tmp/websockify.log 2>&1 &
