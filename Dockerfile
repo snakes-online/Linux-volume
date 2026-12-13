@@ -10,6 +10,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       xvfb xauth icewm x11vnc novnc websockify xterm x11-xserver-utils x11-utils x11-apps x11-xkb-utils xkb-data procps xfonts-base rxvt-unicode fonts-noto-cjk fonts-noto-color-emoji fonts-symbola fonts-dejavu-core \
+      pcmanfm \
       git ca-certificates \
       fonts-wqy-zenhei \
       locales dbus-x11 \
