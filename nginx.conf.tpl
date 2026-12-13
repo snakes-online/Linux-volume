@@ -52,7 +52,6 @@ http {
       proxy_set_header Connection "";
       # ffmpeg 的 HTTP 输出经常不带 Content-Type，浏览器会把流当文件下载；
       # 这里强行写成 audio/mpeg，Chromium 才会边下边播
-      proxy_hide_header Content-Type;
       default_type "audio/mpeg";
       add_header Cache-Control "no-store, no-transform" always;
       proxy_buffering off;
