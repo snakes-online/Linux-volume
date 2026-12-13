@@ -14,7 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       fonts-wqy-zenhei fonts-dejavu-core \
       locales dbus-x11 \
       fcitx5 fcitx5-chinese-addons fcitx5-frontend-gtk3 fcitx5-frontend-qt5 \
-      pulseaudio pulseaudio-utils ffmpeg nginx-light \
+      pulseaudio pulseaudio-utils ffmpeg nginx-light python3-minimal \
  && rm -rf /var/lib/apt/lists/* \
  && sed -i 's/^# *zh_CN.UTF-8 UTF-8/zh_CN.UTF-8 UTF-8/' /etc/locale.gen \
  && locale-gen
@@ -47,6 +47,7 @@ COPY fcitx5-config /opt/fcitx5-config
 COPY nginx.conf.tpl /opt/nginx.conf.tpl
 COPY icewm-menu /opt/icewm-menu
 COPY sound.js /usr/share/novnc/sound.js
+COPY audio_srv.py /opt/audio_srv.py
 RUN chmod +x /opt/start.sh /opt/home-sync.sh \
  && sed -i 's#</body>#<script src="sound.js?v=5"></script></body>#' /usr/share/novnc/vnc.html \
  && cp /usr/share/novnc/vnc.html /usr/share/novnc/vnc3.html
