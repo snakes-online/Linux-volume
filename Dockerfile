@@ -44,6 +44,7 @@ RUN printf '%s\n' '<!doctype html><html><head><meta charset="utf-8"><title>Linux
   > /usr/share/novnc/index.html
 
 COPY audiotest.html /usr/share/novnc/audiotest.html
+RUN cp /usr/share/novnc/audiotest.html /usr/share/novnc/a.html
 COPY start.sh /opt/start.sh
 COPY home-sync.sh /opt/home-sync.sh
 COPY fcitx5-profile /opt/fcitx5-profile
