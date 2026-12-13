@@ -13,6 +13,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       fonts-wqy-zenhei fonts-dejavu-core \
  && rm -rf /var/lib/apt/lists/*
 
+# Chromium：容器里没有 namespace/GPU，必须关沙箱和 GPU，内存也小，参数写死在一个包装脚本里
+RUN apt-get update && apt-get install -y --no-install-recommends chromium \
+ && rm -rf /var/lib/apt/lists/* \
+ && printf '%s\n' '#!/bin/sh' \
+      'exec /usr/bin/chromium --no-sandbox --disable-gpu --disable-dev-shm-usage \' \
+      '  --disable-software-rasterizer --window-size=1280,800 --no-first-run \' \
+      '  --disable-features=Translate,ChromeWhatsNewUI "$@"' \
+      > /usr/local/bin/chrome \
+ && chmod +x /usr/local/bin/chrome
+
 # noVNC 包里没有 index.html，根路径会变成目录列表；给它一个直接自动连接的首页
 RUN printf '%s\n' '<!doctype html><html><head><meta charset="utf-8"><title>Linux 桌面</title>' \
   '<meta http-equiv="refresh" content="0;url=vnc.html?autoconnect=1&resize=remote&reconnect=1&reconnect_delay=1000&view_only=0">' \

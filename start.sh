@@ -34,6 +34,7 @@ websockify --web=/usr/share/novnc "$WEBPORT" 127.0.0.1:5900 >/tmp/websockify.log
 sleep 3
 
 echo "=== DIAG START ==="
+echo "-- chrome --"; /usr/local/bin/chrome --version 2>&1 | head -3
 echo "-- xterm log --"; cat /tmp/xterm.log 2>&1
 echo "-- windows --"; xwininfo -root -children 2>&1 | head -25
 echo "=== DIAG END ==="
