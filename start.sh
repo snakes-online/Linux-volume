@@ -106,4 +106,23 @@ echo "-- df --"; df -h 2>&1 | head -10
 echo "-- mem --"; free -m 2>&1 | head -4
 echo "-- end2 --"
 
+# 音频状态快照，供 /diag/audio.txt 外部排查
+(
+  while true; do
+    {
+      echo "== time"; date
+      echo "== sinks"; pactl list short sinks 2>&1
+      echo "== sink-inputs"; pactl list short sink-inputs 2>&1
+      echo "== default-sink"; pactl get-default-sink 2>&1
+      echo "== clients"; pactl list short clients 2>&1
+      echo "== fifo"; ls -l /tmp/audio.fifo 2>&1
+      echo "== keepalive-log"; tail -3 /tmp/keepalive.log 2>&1
+      echo "== audio_srv-log"; tail -5 /tmp/audio_srv.log 2>&1
+      echo "== hls"; ls -l /tmp/hls 2>&1 | tail -3
+    } > /tmp/diag/audio.tmp 2>&1
+    mv /tmp/diag/audio.tmp /tmp/diag/audio.txt
+    sleep 5
+  done
+) &
+
 exec nginx -c /tmp/nginx.conf -g 'daemon off;'
