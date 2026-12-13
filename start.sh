@@ -27,6 +27,8 @@ echo "rc=$?" >>/tmp/diag/setxkbmap.log
 xmodmap -pke >/tmp/diag/xmodmap.txt 2>&1
 setxkbmap -query >/tmp/diag/xkbquery.txt 2>&1
 locale >/tmp/diag/locale.txt 2>&1
+fc-list >/tmp/diag/fonts.txt 2>&1
+fc-match emoji >>/tmp/diag/fonts.txt 2>&1
 
 # 虚拟声卡：容器里没有 /dev/snd，也没有任何声音硬件。
 # 用 pulse 的空设备(null sink)接管，应用（chromium）就"有"声音输出了，

@@ -72,6 +72,17 @@
   a.addEventListener('playing', label);
   a.addEventListener('volumechange', label);
 
+  // 浏览器只允许“有用户手势”时才出声。用户在桌面里点第一下就自动开声，
+  // 不用专门去找右下角按钮。
+  function unlock() {
+    if (a.muted) { a.muted = false; label(); }
+    a.play().catch(function () {});
+    document.removeEventListener('pointerdown', unlock, true);
+    document.removeEventListener('keydown', unlock, true);
+  }
+  document.addEventListener('pointerdown', unlock, true);
+  document.addEventListener('keydown', unlock, true);
+
   function boot() {
     // hls.min.js 由 vnc.html 里的 script 标签静态加载（动态插入在这页面里不触发加载）
     attach();
