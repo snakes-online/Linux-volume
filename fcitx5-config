@@ -1,0 +1,8 @@
+[Hotkey/TriggerKeys]
+0=Control+space
+1=Control+Shift+space
+2=Super+space
+3=Zenkaku_Hankaku
+
+[Hotkey/AltTriggerKeys]
+0=Shift+space

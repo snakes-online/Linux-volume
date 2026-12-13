@@ -26,6 +26,10 @@ mkdir -p "$HOME/.config/fcitx5"
 if [ ! -f "$HOME/.config/fcitx5/profile" ]; then
   cp /opt/fcitx5-profile "$HOME/.config/fcitx5/profile"
 fi
+# 浏览器会拦 Ctrl+Space，所以额外给了 Ctrl+Shift+Space / Super+Space 两个触发键
+if [ ! -f "$HOME/.config/fcitx5/config" ]; then
+  cp /opt/fcitx5-config "$HOME/.config/fcitx5/config"
+fi
 fcitx5 -d --replace >/tmp/fcitx5.log 2>&1
 sleep 3
 

@@ -37,6 +37,7 @@ RUN printf '%s\n' '<!doctype html><html><head><meta charset="utf-8"><title>Linux
 COPY start.sh /opt/start.sh
 COPY home-sync.sh /opt/home-sync.sh
 COPY fcitx5-profile /opt/fcitx5-profile
+COPY fcitx5-config /opt/fcitx5-config
 RUN chmod +x /opt/start.sh /opt/home-sync.sh
 
 # Hostless 注入 PORT（默认 8000），start.sh 会监听它；3000 留作本地调试
