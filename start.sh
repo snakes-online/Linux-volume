@@ -24,9 +24,12 @@ sleep 2
 # 用 pulse 的空设备(null sink)接管，应用（chromium）就"有"声音输出了，
 # 再把这个设备的 monitor 用 ffmpeg 编成 mp3 推成 HTTP 直播，浏览器那边就能听到
 export PULSE_SERVER=unix:/tmp/pulse.sock
+# 注意：不要用 module-null-sink 的 monitor 当录音源，这个容器里读它直接报
+# "-t: Input/output error"。改用 module-pipe-sink，把声音写成 FIFO，再按裸 PCM 读
+rm -f /tmp/audio.fifo; mkfifo /tmp/audio.fifo
 pulseaudio -n -D --exit-idle-time=-1 --disallow-exit \
   -L "module-native-protocol-unix socket=/tmp/pulse.sock auth-anonymous=1" \
-  -L "module-null-sink sink_name=desktop rate=44100 channels=2" \
+  -L "module-pipe-sink file=/tmp/audio.fifo format=s16le rate=44100 channels=2 sink_name=desktop" \
   -L "module-always-sink" >/tmp/pulse.log 2>&1 || true
 sleep 2
 

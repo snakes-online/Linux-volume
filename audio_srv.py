@@ -17,9 +17,7 @@ lock = threading.Lock()
 
 CMD = [
     'ffmpeg', '-nostdin', '-loglevel', 'error',
-    '-fflags', '+igndts+genpts',
-    '-use_wallclock_as_timestamps', '1',
-    '-f', 'pulse', '-i', 'desktop.monitor',
+    '-f', 's16le', '-ar', '44100', '-ac', '2', '-i', '/tmp/audio.fifo',
     '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-ac', '2',
     '-f', 'adts', 'pipe:1',
 ]
