@@ -20,14 +20,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && locale-gen
 
 # Chromium：容器里没有 namespace/GPU，必须关沙箱和 GPU，内存也小，参数写死在一个包装脚本里
-RUN apt-get update && apt-get install -y --no-install-recommends chromium \
+RUN apt-get update && apt-get install -y --no-install-recommends chromium chromium-l10n \
  && rm -rf /var/lib/apt/lists/*
 
 # 容器里没有 namespace/GPU：必须关沙箱；绝不能加 --disable-software-rasterizer，
 # 否则没有 GPU 又没有软件光栅，页面就是纯白屏
 RUN printf '%s\n' '#!/bin/sh' \
       'exec /usr/bin/chromium --no-sandbox --disable-dev-shm-usage \' \
-      '  --disable-gpu-sandbox --disable-features=Translate,ChromeWhatsNewUI \' \
+      '  --disable-gpu-sandbox --lang=zh-CN --accept-lang=zh-CN,zh \' \
+      '  --disable-features=Translate,ChromeWhatsNewUI \' \
       '  --window-size=1280,800 --no-first-run "$@"' \
       > /usr/local/bin/chrome \
  && chmod +x /usr/local/bin/chrome
@@ -43,6 +44,7 @@ COPY home-sync.sh /opt/home-sync.sh
 COPY fcitx5-profile /opt/fcitx5-profile
 COPY fcitx5-config /opt/fcitx5-config
 COPY nginx.conf.tpl /opt/nginx.conf.tpl
+COPY icewm-menu /opt/icewm-menu
 COPY sound.js /usr/share/novnc/sound.js
 RUN chmod +x /opt/start.sh /opt/home-sync.sh \
  && sed -i 's#</body>#<script src="sound.js"></script></body>#' /usr/share/novnc/vnc.html

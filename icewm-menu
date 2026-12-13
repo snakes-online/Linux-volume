@@ -1,0 +1,11 @@
+prog "终端" urxvt
+prog "浏览器 Chrome" chrome
+separator
+menu "系统" {
+  prog "查看内存" sh -c "urxvt -e sh -c 'free -m; echo; read -p 按回车关闭'"
+  prog "查看磁盘" sh -c "urxvt -e sh -c 'df -h; echo; read -p 按回车关闭'"
+  prog "任务管理器" urxvt -e top
+}
+separator
+restart "重启窗口管理器"
+exit "退出桌面"
