@@ -65,13 +65,17 @@ sleep 3
 x11vnc -display :1 -forever -shared -nopw -rfbport 5900 -noxdamage -o /tmp/x11vnc.log >/dev/null 2>&1 &
 sleep 2
 
-# 声音直播：pulse 空设备的 monitor -> mp3 -> 本地 9100，nginx 反代成 /audio.mp3
+# 声音直播：pulse 空设备的 monitor -> mp3 -> 本地 9100，nginx 反代成 /stream
 # ffmpeg 的 -listen 1 只服务一个连接，客户端断开就退出，所以套一层 while 自动重来
+# 注意子 shell 里必须关掉 set -e，否则 ffmpeg 一旦失败整个循环就退出了
 (
+  set +e
+  sleep 2
   while true; do
-    ffmpeg -nostdin -f pulse -i desktop.monitor -c:a libmp3lame -b:a 128k -ar 44100 -ac 2 \
+    ffmpeg -nostdin -loglevel warning -f pulse -i desktop.monitor \
+           -c:a libmp3lame -b:a 128k -ar 44100 -ac 2 \
            -f mp3 -listen 1 http://127.0.0.1:9100/ >>/tmp/ffmpeg.log 2>&1
-    echo "[audio] ffmpeg 退出，1 秒后重启" >> /tmp/ffmpeg.log
+    echo "[audio] ffmpeg 退出($?)，1 秒后重启" >> /tmp/ffmpeg.log
     sleep 1
   done
 ) &
