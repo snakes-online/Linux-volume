@@ -10,6 +10,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       xvfb xauth icewm x11vnc novnc websockify xterm x11-xserver-utils x11-utils x11-apps procps xfonts-base rxvt-unicode \
+      git ca-certificates \
       fonts-wqy-zenhei fonts-dejavu-core \
  && rm -rf /var/lib/apt/lists/*
 
@@ -30,7 +31,8 @@ RUN printf '%s\n' '<!doctype html><html><head><meta charset="utf-8"><title>Linux
   > /usr/share/novnc/index.html
 
 COPY start.sh /opt/start.sh
-RUN chmod +x /opt/start.sh
+COPY home-sync.sh /opt/home-sync.sh
+RUN chmod +x /opt/start.sh /opt/home-sync.sh
 
 # Hostless 注入 PORT（默认 8000），start.sh 会监听它；3000 留作本地调试
 EXPOSE 8000 3000

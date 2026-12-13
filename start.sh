@@ -21,10 +21,14 @@ icewm >/tmp/icewm.log 2>&1 &
 sleep 3
 xsetroot -solid "#ABCDEF" || true
 
+# 工作目录同步到 GitHub 私有仓库（需要 GITHUB_TOKEN 环境变量）
+/opt/home-sync.sh >/tmp/home-sync.log 2>&1 &
+
 # 容器安全策略不让 root 调 initgroups()，xterm 会因此退出；
-# 用 setpriv 降到普通用户 1000 运行即可绕开
+# 用 urxvt 替代，并直接落在工作目录里
 urxvt -geometry 100x30+80+80 -fn "xft:DejaVu Sans Mono:size=12" \
-      -bg "#101820" -fg "#e8f1f8" >/tmp/xterm.log 2>&1 &
+      -bg "#101820" -fg "#e8f1f8" \
+      -e sh -c 'cd /tmp/home/work 2>/dev/null || true; exec /bin/sh' >/tmp/xterm.log 2>&1 &
 sleep 3
 
 x11vnc -display :1 -forever -shared -nopw -rfbport 5900 -noxdamage -o /tmp/x11vnc.log >/dev/null 2>&1 &
@@ -38,6 +42,7 @@ echo "-- chrome --"; /usr/local/bin/chrome --version 2>&1 | head -3
 echo "-- xterm log --"; cat /tmp/xterm.log 2>&1
 echo "-- windows --"; xwininfo -root -children 2>&1 | head -25
 echo "=== DIAG END ==="
+echo "-- sync --"; tail -5 /tmp/home-sync.log 2>&1
 echo "-- df --"; df -h 2>&1 | head -10
 echo "-- mem --"; free -m 2>&1 | head -4
 echo "-- end2 --"
