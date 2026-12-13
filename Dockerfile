@@ -12,7 +12,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       xvfb xauth icewm x11vnc novnc websockify xterm x11-xserver-utils x11-utils x11-apps procps xfonts-base rxvt-unicode \
       git ca-certificates \
       fonts-wqy-zenhei fonts-dejavu-core \
- && rm -rf /var/lib/apt/lists/*
+      locales dbus-x11 \
+      fcitx5 fcitx5-chinese-addons fcitx5-frontend-gtk3 fcitx5-frontend-qt5 \
+ && rm -rf /var/lib/apt/lists/* \
+ && sed -i 's/^# *zh_CN.UTF-8 UTF-8/zh_CN.UTF-8 UTF-8/' /etc/locale.gen \
+ && locale-gen
 
 # Chromium：容器里没有 namespace/GPU，必须关沙箱和 GPU，内存也小，参数写死在一个包装脚本里
 RUN apt-get update && apt-get install -y --no-install-recommends chromium \
@@ -32,6 +36,7 @@ RUN printf '%s\n' '<!doctype html><html><head><meta charset="utf-8"><title>Linux
 
 COPY start.sh /opt/start.sh
 COPY home-sync.sh /opt/home-sync.sh
+COPY fcitx5-profile /opt/fcitx5-profile
 RUN chmod +x /opt/start.sh /opt/home-sync.sh
 
 # Hostless 注入 PORT（默认 8000），start.sh 会监听它；3000 留作本地调试
