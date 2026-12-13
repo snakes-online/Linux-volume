@@ -35,9 +35,10 @@ sleep 2
 
 # null sink 在没有客户端播放时不会产生任何数据，ffmpeg 抓它的 monitor 会一直卡在探测阶段、
 # 永远不开始监听。所以先挂一个"永远在播静音"的客户端，让这个假声卡一直有数据流。
-( dd if=/dev/zero bs=4096 2>/dev/null | \
-  pacat --device=desktop --rate=44100 --channels=2 --format=s16le ) \
-  >/tmp/keepalive.log 2>&1 &
+# 保活必须"按实时速度"往声卡送静音：pacat 灌 /dev/zero 会全速写，
+# FIFO 里瞬间堆满数据，ffmpeg 全速编码，声音就会快进/爆音
+ffmpeg -nostdin -loglevel error -re -f lavfi -i anullsrc \
+       -c:a pcm_s16le -f pulse desktop >/tmp/keepalive.log 2>&1 &
 
 # D-Bus 会话 + fcitx5 输入法（默认拼音，Ctrl+Space 切换）
 eval "$(dbus-launch --sh-syntax)"
