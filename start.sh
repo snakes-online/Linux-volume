@@ -82,7 +82,7 @@ urxvt -geometry 100x30+80+80 -fn "xft:DejaVu Sans Mono:size=12,xft:WenQuanYi Zen
       -e sh -c 'cd /tmp/home/work 2>/dev/null || true; exec /bin/sh' >/tmp/xterm.log 2>&1 &
 sleep 3
 
-x11vnc -display :1 -forever -shared -nopw -rfbport 5900 -noxdamage -o /tmp/x11vnc.log >/dev/null 2>&1 &
+x11vnc -display :1 -forever -shared -nopw -rfbport 5900 -noxdamage -xkb -repeat -o /tmp/x11vnc.log >/dev/null 2>&1 &
 sleep 2
 
 # 声音直播：pulse 空设备的 monitor -> AAC -> 本地 9100 广播（支持多个客户端）
