@@ -1,12 +1,10 @@
-// 桌面声音：容器里是 pulse 空设备 -> ffmpeg -> mp3，经 nginx 的 /stream 实时推过来
-// 浏览器不允许网页自动出声，所以先静音把流拉起来，用户点一下按钮只是取消静音
+// 桌面声音：容器里假声卡(FIFO) -> AAC -> HLS 分片，页面用 hls.js 播
+// 用 HLS 而不是长连接流，是因为 Cloudflare 会把无长度的流式响应一直缓冲，浏览器收不到数据
 (function () {
-  var retry = 0;
   var a = document.createElement('audio');
   a.id = 'hl-audio';
   a.autoplay = true;
   a.muted = true;
-  a.preload = 'auto';
   a.volume = 0.9;
   a.style.display = 'none';
 
@@ -17,52 +15,65 @@
     'border:0;border-radius:8px;background:rgba(18,34,48,.82);color:#cfeaff;' +
     'font:13px -apple-system,sans-serif;cursor:pointer;letter-spacing:.5px';
 
+  var hls = null;
+  var tries = 0;
+
   function label() {
-    if (a.muted) {
-      b.textContent = retry > 0 ? '🔊 连接中…' : '🔊 声音';
-    } else {
-      b.textContent = '🔇 静音';
-    }
+    b.textContent = a.muted ? '🔊 声音' : '🔇 静音';
   }
 
-  function start() {
-    retry = 0;
-    a.src = '/stream?t=' + Date.now();
-    var p = a.play();
-    if (p && p.catch) p.catch(function () { label(); });
+  function attach() {
+    if (!window.Hls || !window.Hls.isSupported()) {
+      a.src = '/hls/index.m3u8?t=' + Date.now();
+      a.play().catch(function () {});
+      return;
+    }
+    if (hls) { try { hls.destroy(); } catch (e) {} }
+    hls = new window.Hls({
+      lowLatencyMode: true,
+      liveSyncDurationCount: 2,
+      liveMaxLatencyDurationCount: 5,
+      enableWorker: false,
+    });
+    hls.loadSource('/hls/index.m3u8?t=' + Date.now());
+    hls.attachMedia(a);
+    hls.on(window.Hls.Events.MANIFEST_PARSED, function () {
+      a.play().catch(function () {});
+    });
+    hls.on(window.Hls.Events.ERROR, function (e, data) {
+      if (!data || !data.fatal) return;
+      tries++;
+      if (tries > 8) return;
+      setTimeout(function () {
+        a.muted = a.muted; // 保持用户选择
+        attach();
+      }, 1500);
+    });
   }
 
   b.onclick = function () {
     a.muted = !a.muted;
-    if (!a.muted) {
-      if (a.paused || !a.src) start();
-      var p = a.play();
-      if (p && p.catch) p.catch(function () { b.textContent = '声音失败'; });
-    }
+    if (!a.muted && a.paused) { a.play().catch(function () {}); }
     label();
   };
 
-  a.addEventListener('error', function () {
-    // ffmpeg 一次只服务一个连接，断了就自动重连
-    if (retry >= 10) { b.textContent = '声音失败'; return; }
-    retry++;
-    label();
-    setTimeout(function () {
-      var keepMuted = a.muted;
-      a.src = '/stream?t=' + Date.now();
-      if (!keepMuted) { a.play().catch(function () {}); }
-      else { a.play().catch(function () {}); }
-    }, 2000);
-  });
+  a.addEventListener('playing', label);
+  a.addEventListener('volumechange', label);
 
-  a.addEventListener('playing', function () { label(); });
+  function boot() {
+    var s = document.createElement('script');
+    s.src = 'hls.min.js';
+    s.onload = attach;
+    s.onerror = attach;
+    document.head.appendChild(s);
+  }
 
   function mount() {
     if (!document.body) return setTimeout(mount, 300);
     document.body.appendChild(a);
     document.body.appendChild(b);
-    var p = a.play();
-    if (p && p.catch) p.catch(function () { label(); });
+    label();
+    boot();
   }
   mount();
 })();

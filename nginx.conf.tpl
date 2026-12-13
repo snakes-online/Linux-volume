@@ -56,6 +56,15 @@ http {
       proxy_buffering off;
     }
 
+
+    # HLS 分片：Cloudflare 对短请求+有长度的文件完全兼容，适合实时音频
+    location /hls/ {
+      alias /tmp/hls/;
+      add_header Cache-Control "no-cache, no-store" always;
+      types { application/vnd.apple.mpegurl m3u8; video/mp2t ts; }
+      add_header Access-Control-Allow-Origin * always;
+    }
+
     # 注意：不能叫 /audio.mp3。Cloudflare 会把 .mp3 当静态资源缓存，
     # 流式响应会被它截住/存半截，浏览器就播不出来
     location = /stream {
