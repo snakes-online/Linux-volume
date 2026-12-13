@@ -44,9 +44,10 @@ def pump():
                     break
                 with lock:
                     dead = []
+                    framed = ('%x\r\n' % len(chunk)).encode() + chunk + b'\r\n'
                     for c in clients:
                         try:
-                            c.sendall(chunk)
+                            c.sendall(framed)
                         except Exception:
                             dead.append(c)
                     for c in dead:
@@ -79,12 +80,15 @@ def serve():
             except Exception:
                 pass
             conn.settimeout(None)
+            # 必须用 chunked：Cloudflare 收到 Connection: close + 无长度 的响应时会
+            # 一直缓冲不往下发，浏览器那边就永远 readyState 0
             header = (
                 'HTTP/1.1 200 OK\r\n'
                 'Content-Type: audio/mpeg\r\n'
+                'Transfer-Encoding: chunked\r\n'
                 'Cache-Control: no-store, no-transform\r\n'
                 'Access-Control-Allow-Origin: *\r\n'
-                'Connection: close\r\n\r\n'
+                'Connection: keep-alive\r\n\r\n'
             )
             conn.sendall(header.encode())
             with lock:
