@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>音频自检</title>
+<style>body{background:#0f1318;color:#dfe8f2;font:16px/1.7 -apple-system,sans-serif;padding:28px}
+h2{font-weight:600;margin:0 0 12px}code{color:#7fd4ff}</style></head>
+<body><h2>音频自检 · 440Hz 正弦波</h2>
+<p id="s">正在启动音频…</p>
+<p>如果这里在响，说明容器内 Chromium → PulseAudio → HLS 整条链路是通的。<br>
+听不到的话看下面这行状态。</p>
+<button onclick="document.getElementById('o').stop();document.body.style.background='#2a1111'">停止</button>
+<script>
+const ctx = new AudioContext();
+const o = ctx.createOscillator(); const g = ctx.createGain();
+g.gain.value = 0.2; o.frequency.value = 440; o.type = 'sine';
+o.connect(g); g.connect(ctx.destination); o.start();
+function tick(){
+  document.getElementById('s').textContent =
+    'AudioContext: ' + ctx.state + ' | 采样率 ' + ctx.sampleRate + 'Hz | 输出目标 ' + (ctx.destination && ctx.destination.channelCount) + ' 声道';
+}
+ctx.onstatechange = tick; ctx.resume().then(tick); setInterval(tick, 1000);
+</script></body></html>

@@ -1,5 +1,6 @@
 prog "终端" urxvt
 prog "浏览器 Chrome" chrome
+prog "音频自检（440Hz）" chrome http://127.0.0.1:8000/audiotest.html
 separator
 menu "系统" {
   prog "查看内存" sh -c "urxvt -e sh -c 'free -m; echo; read -p 按回车关闭'"

@@ -26,9 +26,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends chromium chromi
 # 容器里没有 namespace/GPU：必须关沙箱；绝不能加 --disable-software-rasterizer，
 # 否则没有 GPU 又没有软件光栅，页面就是纯白屏
 RUN printf '%s\n' '#!/bin/sh' \
+      'export PULSE_SERVER=unix:/tmp/pulse.sock' \
+      'export PULSE_CLIENTCONFIG=/dev/null' \
       'exec /usr/bin/chromium --no-sandbox --disable-dev-shm-usage \' \
       '  --disable-gpu-sandbox --lang=zh-CN --accept-lang=zh-CN,zh \' \
       '  --disable-features=Translate,ChromeWhatsNewUI \' \
+      '  --autoplay-policy=no-user-gesture-required \\' \\
       '  --window-size=1280,800 --no-first-run "$@"' \
       > /usr/local/bin/chrome \
  && chmod +x /usr/local/bin/chrome
@@ -40,6 +43,7 @@ RUN printf '%s\n' '<!doctype html><html><head><meta charset="utf-8"><title>Linux
   '</head><body style="background:#101418;color:#dbe6ef;font:15px/1.6 -apple-system,sans-serif;padding:24px">正在连接桌面…</body></html>' \
   > /usr/share/novnc/index.html
 
+COPY audiotest.html /usr/share/novnc/audiotest.html
 COPY start.sh /opt/start.sh
 COPY home-sync.sh /opt/home-sync.sh
 COPY fcitx5-profile /opt/fcitx5-profile
