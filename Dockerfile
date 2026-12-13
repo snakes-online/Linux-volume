@@ -31,7 +31,7 @@ RUN printf '%s\n' '#!/bin/sh' \
       'exec /usr/bin/chromium --no-sandbox --disable-dev-shm-usage \' \
       '  --disable-gpu-sandbox --lang=zh-CN --accept-lang=zh-CN,zh \' \
       '  --disable-features=Translate,ChromeWhatsNewUI \' \
-      '  --autoplay-policy=no-user-gesture-required \\' \\
+      '  --autoplay-policy=no-user-gesture-required \' \
       '  --window-size=1280,800 --no-first-run "$@"' \
       > /usr/local/bin/chrome \
  && chmod +x /usr/local/bin/chrome
