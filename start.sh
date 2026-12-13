@@ -30,6 +30,11 @@ pulseaudio -n -D --exit-idle-time=-1 --disallow-exit \
   -L "module-always-sink" >/tmp/pulse.log 2>&1 || true
 sleep 2
 
+# null sink 在没有客户端播放时不会产生任何数据，ffmpeg 抓它的 monitor 会一直卡在探测阶段、
+# 永远不开始监听。所以先挂一个"永远在播静音"的客户端，让这个假声卡一直有数据流。
+ffmpeg -nostdin -loglevel error -re -f lavfi -i anullsrc=r=44100:cl=stereo \
+       -c:a pcm_s16le -f pulse desktop >/tmp/keepalive.log 2>&1 &
+
 # D-Bus 会话 + fcitx5 输入法（默认拼音，Ctrl+Space 切换）
 eval "$(dbus-launch --sh-syntax)"
 mkdir -p "$HOME/.config/fcitx5"
