@@ -1,12 +1,14 @@
 #!/bin/sh
 # 在只读根文件系统的容器里拉起一个 X 桌面 + VNC + noVNC
 # 所有可写内容都放 /tmp（唯一确定可写的位置）
+# Hostless 会注入 PORT，Web 服务必须监听这个端口
 set -e
 
 export HOME=/tmp/home
 export DISPLAY=:1
+WEBPORT="${PORT:-8000}"
 
-mkdir -p "$HOME" /tmp/.X11-unix /tmp/xdg /tmp/run
+mkdir -p "$HOME" /tmp/.X11-unix /tmp/xdg
 chmod 1777 /tmp/.X11-unix
 export XDG_RUNTIME_DIR=/tmp/xdg
 
@@ -21,7 +23,7 @@ echo "[desktop] x11vnc :5900"
 x11vnc -display :1 -forever -shared -nopw -rfbport 5900 -noxdamage -o /tmp/x11vnc.log &
 sleep 2
 
-echo "[desktop] noVNC/websockify :3000"
-websockify --web=/usr/share/novnc 3000 127.0.0.1:5900 &
+echo "[desktop] noVNC/websockify :$WEBPORT (PORT=$PORT)"
+websockify --web=/usr/share/novnc "$WEBPORT" 127.0.0.1:5900 &
 
 wait

@@ -16,5 +16,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY start.sh /opt/start.sh
 RUN chmod +x /opt/start.sh
 
-EXPOSE 3000
+# Hostless 注入 PORT（默认 8000），start.sh 会监听它；3000 留作本地调试
+EXPOSE 8000 3000
 ENTRYPOINT ["/opt/start.sh"]
