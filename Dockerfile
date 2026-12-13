@@ -55,7 +55,7 @@ COPY sound.js /usr/share/novnc/sound.js
 COPY hls.min.js /usr/share/novnc/hls.min.js
 COPY audio_srv.py /opt/audio_srv.py
 RUN chmod +x /opt/start.sh /opt/home-sync.sh \
- && sed -i 's#</body>#<script src="hls.min.js"></script><script src="sound.js?v=7"></script></body>#' /usr/share/novnc/vnc.html \
+ && sed -i 's#</body>#<script src="hls.min.js?v=8"></script><script src="sound.js?v=8"></script></body>#' /usr/share/novnc/vnc.html \
  && cp /usr/share/novnc/vnc.html /usr/share/novnc/vnc3.html
 
 # Hostless 注入 PORT（默认 8000），start.sh 会监听它；3000 留作本地调试
