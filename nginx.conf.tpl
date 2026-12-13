@@ -1,0 +1,54 @@
+# Hostless 只暴露一个端口，所以用 nginx 当唯一入口：
+#   /            -> noVNC 静态文件
+#   /websockify  -> websockify(6080) -> x11vnc(5900)
+#   /audio.mp3   -> ffmpeg 的 HTTP 直播(9100)，pulse 空设备的声音
+user root;
+worker_processes 1;
+pid /tmp/nginx.pid;
+error_log /tmp/nginx-error.log warn;
+
+events { worker_connections 256; }
+
+http {
+  include /etc/nginx/mime.types;
+  default_type application/octet-stream;
+  access_log off;
+  client_body_temp_path /tmp/nginx-body;
+  proxy_temp_path /tmp/nginx-proxy;
+  fastcgi_temp_path /tmp/nginx-fcgi;
+  uwsgi_temp_path /tmp/nginx-uwsgi;
+  scgi_temp_path /tmp/nginx-scgi;
+
+  map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+  }
+
+  server {
+    listen __PORT__;
+    root /usr/share/novnc;
+
+    location / {
+      try_files $uri =404;
+    }
+
+    location /websockify {
+      proxy_pass http://127.0.0.1:6080;
+      proxy_http_version 1.1;
+      proxy_set_header Upgrade $http_upgrade;
+      proxy_set_header Connection $connection_upgrade;
+      proxy_set_header Host $host;
+      proxy_read_timeout 3600s;
+      proxy_send_timeout 3600s;
+      proxy_buffering off;
+    }
+
+    location /audio.mp3 {
+      proxy_pass http://127.0.0.1:9100/;
+      proxy_http_version 1.1;
+      proxy_set_header Connection "";
+      proxy_buffering off;
+      proxy_read_timeout 3600s;
+    }
+  }
+}

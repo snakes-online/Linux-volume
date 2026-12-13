@@ -14,6 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       fonts-wqy-zenhei fonts-dejavu-core \
       locales dbus-x11 \
       fcitx5 fcitx5-chinese-addons fcitx5-frontend-gtk3 fcitx5-frontend-qt5 \
+      pulseaudio pulseaudio-utils ffmpeg nginx-light \
  && rm -rf /var/lib/apt/lists/* \
  && sed -i 's/^# *zh_CN.UTF-8 UTF-8/zh_CN.UTF-8 UTF-8/' /etc/locale.gen \
  && locale-gen
@@ -41,7 +42,10 @@ COPY start.sh /opt/start.sh
 COPY home-sync.sh /opt/home-sync.sh
 COPY fcitx5-profile /opt/fcitx5-profile
 COPY fcitx5-config /opt/fcitx5-config
-RUN chmod +x /opt/start.sh /opt/home-sync.sh
+COPY nginx.conf.tpl /opt/nginx.conf.tpl
+COPY sound.js /usr/share/novnc/sound.js
+RUN chmod +x /opt/start.sh /opt/home-sync.sh \
+ && sed -i 's#</body>#<script src="sound.js"></script></body>#' /usr/share/novnc/vnc.html
 
 # Hostless 注入 PORT（默认 8000），start.sh 会监听它；3000 留作本地调试
 EXPOSE 8000 3000

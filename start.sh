@@ -20,6 +20,16 @@ export XDG_RUNTIME_DIR=/tmp/xdg
 Xvfb :1 -screen 0 1440x900x24 -nolisten tcp -ac >/tmp/xvfb.log 2>&1 &
 sleep 2
 
+# 虚拟声卡：容器里没有 /dev/snd，也没有任何声音硬件。
+# 用 pulse 的空设备(null sink)接管，应用（chromium）就"有"声音输出了，
+# 再把这个设备的 monitor 用 ffmpeg 编成 mp3 推成 HTTP 直播，浏览器那边就能听到
+export PULSE_SERVER=unix:/tmp/pulse.sock
+pulseaudio -n -D --exit-idle-time=-1 --disallow-exit \
+  -L "module-native-protocol-unix socket=/tmp/pulse.sock auth-anonymous=1" \
+  -L "module-null-sink sink_name=desktop rate=44100 channels=2" \
+  -L "module-always-sink" >/tmp/pulse.log 2>&1 || true
+sleep 2
+
 # D-Bus 会话 + fcitx5 输入法（默认拼音，Ctrl+Space 切换）
 eval "$(dbus-launch --sh-syntax)"
 mkdir -p "$HOME/.config/fcitx5"
@@ -50,8 +60,14 @@ sleep 3
 x11vnc -display :1 -forever -shared -nopw -rfbport 5900 -noxdamage -o /tmp/x11vnc.log >/dev/null 2>&1 &
 sleep 2
 
-websockify --web=/usr/share/novnc "$WEBPORT" 127.0.0.1:5900 >/tmp/websockify.log 2>&1 &
-sleep 3
+# 声音直播：pulse 空设备的 monitor -> mp3 -> 本地 9100，nginx 反代成 /audio.mp3
+ffmpeg -nostdin -f pulse -i desktop.monitor -c:a libmp3lame -b:a 128k -ar 44100 -ac 2 \
+       -f mp3 -listen 1 http://127.0.0.1:9100/ >/tmp/ffmpeg.log 2>&1 &
+
+# Hostless 只给一个端口，nginx 当总入口：静态 noVNC + /websockify + /audio.mp3
+websockify 6080 127.0.0.1:5900 >/tmp/websockify.log 2>&1 &
+sleep 2
+sed "s/__PORT__/$WEBPORT/g" /opt/nginx.conf.tpl > /tmp/nginx.conf
 
 echo "=== DIAG START ==="
 echo "-- chrome --"; /usr/local/bin/chrome --version 2>&1 | head -3
@@ -59,9 +75,11 @@ echo "-- xterm log --"; cat /tmp/xterm.log 2>&1
 echo "-- windows --"; xwininfo -root -children 2>&1 | head -25
 echo "=== DIAG END ==="
 echo "-- fcitx5 --"; fcitx5-remote -n 2>&1; tail -6 /tmp/fcitx5.log 2>&1
+echo "-- pulse --"; tail -6 /tmp/pulse.log 2>&1; pactl list short sinks 2>&1 | head -5
+echo "-- ffmpeg --"; tail -6 /tmp/ffmpeg.log 2>&1
 echo "-- sync --"; tail -5 /tmp/home-sync.log 2>&1
 echo "-- df --"; df -h 2>&1 | head -10
 echo "-- mem --"; free -m 2>&1 | head -4
 echo "-- end2 --"
 
-wait
+exec nginx -c /tmp/nginx.conf -g 'daemon off;'
