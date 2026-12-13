@@ -38,6 +38,8 @@ git config user.name "hostless-desktop"
 git config user.email "desktop@hostless.local"
 # token 只放在推送命令里，不写进 .git/config
 git remote set-url origin "$PLAIN" 2>/dev/null
+# 每次启动留个时间戳，用来验证同步链路是不是通的
+date '+boot at %F %T %Z' > "$WORK/.last-boot"
 echo "[home-sync] 工作目录就绪：$WORK"
 
 while true; do
