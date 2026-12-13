@@ -61,11 +61,8 @@
   a.addEventListener('volumechange', label);
 
   function boot() {
-    var s = document.createElement('script');
-    s.src = 'hls.min.js';
-    s.onload = attach;
-    s.onerror = attach;
-    document.head.appendChild(s);
+    // hls.min.js 由 vnc.html 里的 script 标签静态加载（动态插入在这页面里不触发加载）
+    attach();
   }
 
   function mount() {
