@@ -11,6 +11,7 @@ WEBPORT="${PORT:-8000}"
 
 mkdir -p "$HOME" /tmp/.X11-unix /tmp/xdg
 chmod 1777 /tmp/.X11-unix
+chown 1000:1000 "$HOME" 2>/dev/null || true
 export XDG_RUNTIME_DIR=/tmp/xdg
 
 Xvfb :1 -screen 0 1440x900x24 -nolisten tcp -ac >/tmp/xvfb.log 2>&1 &
@@ -20,11 +21,11 @@ icewm >/tmp/icewm.log 2>&1 &
 sleep 3
 xsetroot -solid "#ABCDEF" || true
 
-# 先放一个时钟，验证 X 客户端能显示（不依赖终端字体）
-xclock -geometry 200x200+1150+60 >/tmp/xclock.log 2>&1 &
-
-# 终端：显式用 Xft 字体，并用 -hold 保证窗口不因 shell 退出而关闭
-xterm -geometry 96x28+60+60 -fa "DejaVu Sans Mono" -fs 12 -bg "#101820" -fg "#e8f1f8" -hold >/tmp/xterm.log 2>&1 &
+# 容器安全策略不让 root 调 initgroups()，xterm 会因此退出；
+# 用 setpriv 降到普通用户 1000 运行即可绕开
+setpriv --reuid=1000 --regid=1000 --clear-groups \
+  xterm -geometry 100x30+80+80 -fa "DejaVu Sans Mono" -fs 12 \
+        -bg "#101820" -fg "#e8f1f8" >/tmp/xterm.log 2>&1 &
 sleep 3
 
 x11vnc -display :1 -forever -shared -nopw -rfbport 5900 -noxdamage -o /tmp/x11vnc.log >/dev/null 2>&1 &
@@ -35,7 +36,6 @@ sleep 3
 
 echo "=== DIAG START ==="
 echo "-- xterm log --"; cat /tmp/xterm.log 2>&1
-echo "-- xclock log --"; cat /tmp/xclock.log 2>&1
 echo "-- windows --"; xwininfo -root -children 2>&1 | head -25
 echo "=== DIAG END ==="
 
