@@ -17,7 +17,7 @@ lock = threading.Lock()
 
 CMD = [
     'ffmpeg', '-nostdin', '-loglevel', 'error',
-    '-fflags', '+igndts',
+    '-fflags', '+igndts', '-re',
     '-f', 's16le', '-ar', '44100', '-ac', '2', '-i', '/tmp/audio.fifo',
     '-c:a', 'libmp3lame', '-b:a', '128k', '-ar', '44100', '-ac', '2',
     '-f', 'mp3', 'pipe:1',
