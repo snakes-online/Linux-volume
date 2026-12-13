@@ -34,8 +34,9 @@ RUN printf '%s\n' '#!/bin/sh' \
  && chmod +x /usr/local/bin/chrome
 
 # noVNC 包里没有 index.html，根路径会变成目录列表；给它一个直接自动连接的首页
+# 注意跳 vnc2.html：Cloudflare 会把 vnc.html 缓存 4 小时，改名才能确保拿到新版本
 RUN printf '%s\n' '<!doctype html><html><head><meta charset="utf-8"><title>Linux 桌面</title>' \
-  '<meta http-equiv="refresh" content="0;url=vnc.html?autoconnect=1&resize=remote&reconnect=1&reconnect_delay=1000&view_only=0">' \
+  '<meta http-equiv="refresh" content="0;url=vnc3.html?autoconnect=1&resize=remote&reconnect=1&reconnect_delay=1000&view_only=0">' \
   '</head><body style="background:#101418;color:#dbe6ef;font:15px/1.6 -apple-system,sans-serif;padding:24px">正在连接桌面…</body></html>' \
   > /usr/share/novnc/index.html
 
@@ -47,7 +48,8 @@ COPY nginx.conf.tpl /opt/nginx.conf.tpl
 COPY icewm-menu /opt/icewm-menu
 COPY sound.js /usr/share/novnc/sound.js
 RUN chmod +x /opt/start.sh /opt/home-sync.sh \
- && sed -i 's#</body>#<script src="sound.js?v=2"></script></body>#' /usr/share/novnc/vnc.html
+ && sed -i 's#</body>#<script src="sound.js?v=5"></script></body>#' /usr/share/novnc/vnc.html \
+ && cp /usr/share/novnc/vnc.html /usr/share/novnc/vnc3.html
 
 # Hostless 注入 PORT（默认 8000），start.sh 会监听它；3000 留作本地调试
 EXPOSE 8000 3000

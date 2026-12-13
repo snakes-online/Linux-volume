@@ -33,6 +33,18 @@ http {
       try_files $uri $uri/ =404;
     }
 
+    # HTML 一律不缓存：Cloudflare 默认会给静态文件加 4 小时缓存，
+    # 改了页面用户也看不到
+    location ~* \.html$ {
+      add_header Cache-Control "no-store, must-revalidate" always;
+      try_files $uri =404;
+    }
+
+    location ~* \.js$ {
+      add_header Cache-Control "no-cache" always;
+      try_files $uri =404;
+    }
+
     location /websockify {
       proxy_pass http://127.0.0.1:6080;
       proxy_http_version 1.1;
