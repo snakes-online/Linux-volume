@@ -9,9 +9,9 @@ ENV DEBIAN_FRONTEND=noninteractive \
     HOME="/tmp/home"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      xvfb xauth icewm x11vnc novnc websockify xterm x11-xserver-utils x11-utils x11-apps x11-xkb-utils xkb-data procps xfonts-base rxvt-unicode \
+      xvfb xauth icewm x11vnc novnc websockify xterm x11-xserver-utils x11-utils x11-apps x11-xkb-utils xkb-data procps xfonts-base rxvt-unicode fonts-noto-cjk fonts-noto-color-emoji fonts-symbola fonts-dejavu-core \
       git ca-certificates \
-      fonts-wqy-zenhei fonts-dejavu-core \
+      fonts-wqy-zenhei \
       locales dbus-x11 \
       fcitx5 fcitx5-chinese-addons fcitx5-frontend-gtk3 fcitx5-frontend-qt5 \
       pulseaudio pulseaudio-utils ffmpeg nginx-light python3-minimal \
@@ -29,7 +29,7 @@ RUN printf '%s\n' '#!/bin/sh' \
       'export PULSE_SERVER=unix:/tmp/pulse.sock' \
       'export PULSE_CLIENTCONFIG=/dev/null' \
       'exec /usr/bin/chromium --no-sandbox --disable-dev-shm-usage \' \
-      '  --disable-gpu-sandbox --lang=zh-CN --accept-lang=zh-CN,zh \' \
+      '  --lang=zh-CN --accept-lang=zh-CN,zh \' \
       '  --disable-features=Translate,ChromeWhatsNewUI \' \
       '  --autoplay-policy=no-user-gesture-required \' \
       '  --window-size=1280,800 --no-first-run "$@"' \
