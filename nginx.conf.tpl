@@ -44,7 +44,9 @@ http {
       proxy_buffering off;
     }
 
-    location /audio.mp3 {
+    # 注意：不能叫 /audio.mp3。Cloudflare 会把 .mp3 当静态资源缓存，
+    # 流式响应会被它截住/存半截，浏览器就播不出来
+    location = /stream {
       proxy_pass http://127.0.0.1:9100/;
       proxy_http_version 1.1;
       proxy_set_header Connection "";
@@ -52,6 +54,7 @@ http {
       # 这里强行写成 audio/mpeg，Chromium 才会边下边播
       proxy_hide_header Content-Type;
       default_type "audio/mpeg";
+      add_header Cache-Control "no-store, no-transform" always;
       proxy_buffering off;
       proxy_read_timeout 3600s;
     }

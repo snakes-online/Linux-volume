@@ -15,7 +15,7 @@
 
   b.onclick = function () {
     if (a.paused) {
-      a.src = '/audio.mp3?t=' + Date.now();
+      a.src = '/stream?t=' + Date.now();
       var p = a.play();
       if (p && p.catch) {
         p.then(function () { b.textContent = '🔇 静音'; })
