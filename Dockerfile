@@ -9,9 +9,15 @@ ENV DEBIAN_FRONTEND=noninteractive \
     HOME="/tmp/home"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      xvfb xauth icewm x11vnc novnc websockify xterm \
+      xvfb xauth icewm x11vnc novnc websockify xterm x11-xserver-utils \
       fonts-wqy-zenhei fonts-dejavu-core \
  && rm -rf /var/lib/apt/lists/*
+
+# noVNC 包里没有 index.html，根路径会变成目录列表；给它一个直接自动连接的首页
+RUN printf '%s\n' '<!doctype html><html><head><meta charset="utf-8"><title>Linux 桌面</title>' \
+  '<meta http-equiv="refresh" content="0;url=vnc.html?autoconnect=1&resize=remote&reconnect=1&reconnect_delay=1000&view_only=0">' \
+  '</head><body style="background:#101418;color:#dbe6ef;font:15px/1.6 -apple-system,sans-serif;padding:24px">正在连接桌面…</body></html>' \
+  > /usr/share/novnc/index.html
 
 COPY start.sh /opt/start.sh
 RUN chmod +x /opt/start.sh

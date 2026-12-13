@@ -6,18 +6,22 @@ set -e
 
 export HOME=/tmp/home
 export DISPLAY=:1
+export LANG=C.UTF-8
 WEBPORT="${PORT:-8000}"
 
 mkdir -p "$HOME" /tmp/.X11-unix /tmp/xdg
 chmod 1777 /tmp/.X11-unix
 export XDG_RUNTIME_DIR=/tmp/xdg
 
-echo "[desktop] Xvfb :1 1280x720x24"
-Xvfb :1 -screen 0 1280x720x24 -nolisten tcp -ac &
+echo "[desktop] Xvfb :1 1440x900x24"
+Xvfb :1 -screen 0 1440x900x24 -nolisten tcp -ac &
 sleep 2
 
-echo "[desktop] icewm"
+# 浅蓝壁纸（#ABCDEF）+ 一个终端窗口，打开就能看到东西
+xsetroot -solid "#ABCDEF" || true
 icewm >/tmp/icewm.log 2>&1 &
+sleep 1
+xterm -fa "DejaVu Sans Mono" -fs 12 -geometry 90x28+40+40 -u8 >/tmp/xterm.log 2>&1 &
 
 echo "[desktop] x11vnc :5900"
 x11vnc -display :1 -forever -shared -nopw -rfbport 5900 -noxdamage -o /tmp/x11vnc.log &
