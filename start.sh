@@ -13,31 +13,29 @@ mkdir -p "$HOME" /tmp/.X11-unix /tmp/xdg
 chmod 1777 /tmp/.X11-unix
 export XDG_RUNTIME_DIR=/tmp/xdg
 
-echo "[desktop] Xvfb :1 1440x900x24"
 Xvfb :1 -screen 0 1440x900x24 -nolisten tcp -ac >/tmp/xvfb.log 2>&1 &
 sleep 2
 
-echo "[desktop] icewm"
 icewm >/tmp/icewm.log 2>&1 &
 sleep 3
+xsetroot -solid "#ABCDEF" || true
 
-# 壁纸放在 icewm 之后，否则会被 icewm 的默认黑底覆盖
-xsetroot -solid "#ABCDEF" && echo "[desktop] wallpaper ok" || echo "[desktop] xsetroot failed"
-
-echo "[desktop] xterm"
-xterm -geometry 96x28+60+60 -fa "DejaVu Sans Mono" -fs 12 -bg "#101820" -fg "#e8f1f8" -T "欢迎" >/tmp/xterm.log 2>&1 &
+# 用最小参数启动终端，避免 Xft/fontconfig 相关的问题
+xterm -geometry 96x28+60+60 -bg "#101820" -fg "#e8f1f8" -ls >/tmp/xterm.log 2>&1 &
 sleep 3
 
-echo "[desktop] ps:"; ps -ef 2>&1 | head -25
-echo "[desktop] xterm log:"; head -15 /tmp/xterm.log 2>&1
-echo "[desktop] icewm log:"; head -10 /tmp/icewm.log 2>&1
-echo "[desktop] windows:"; xwininfo -root -children 2>&1 | head -15
-
-echo "[desktop] x11vnc :5900"
 x11vnc -display :1 -forever -shared -nopw -rfbport 5900 -noxdamage -o /tmp/x11vnc.log >/dev/null 2>&1 &
 sleep 2
 
-echo "[desktop] noVNC/websockify :$WEBPORT (PORT=$PORT)"
-websockify --web=/usr/share/novnc "$WEBPORT" 127.0.0.1:5900 &
+websockify --web=/usr/share/novnc "$WEBPORT" 127.0.0.1:5900 >/tmp/websockify.log 2>&1 &
+sleep 3
+
+echo "=== DIAG START ==="
+echo "-- ps --"; ps -ef 2>&1 | head -30
+echo "-- xterm log --"; tail -20 /tmp/xterm.log 2>&1
+echo "-- icewm log --"; tail -20 /tmp/icewm.log 2>&1
+echo "-- xvfb log --"; tail -10 /tmp/xvfb.log 2>&1
+echo "-- windows --"; xwininfo -root -children 2>&1 | tail -20
+echo "=== DIAG END ==="
 
 wait
