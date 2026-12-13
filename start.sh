@@ -17,11 +17,19 @@ echo "[desktop] Xvfb :1 1440x900x24"
 Xvfb :1 -screen 0 1440x900x24 -nolisten tcp -ac &
 sleep 2
 
-# 浅蓝壁纸（#ABCDEF）+ 一个终端窗口，打开就能看到东西
-xsetroot -solid "#ABCDEF" || true
+echo "[desktop] icewm"
 icewm >/tmp/icewm.log 2>&1 &
-sleep 1
-xterm -fa "DejaVu Sans Mono" -fs 12 -geometry 90x28+40+40 -u8 >/tmp/xterm.log 2>&1 &
+sleep 3
+
+# 壁纸放在 icewm 之后，否则会被 icewm 的默认黑底覆盖
+xsetroot -solid "#ABCDEF" && echo "[desktop] wallpaper ok" || echo "[desktop] xsetroot failed"
+
+echo "[desktop] xterm"
+xterm -geometry 96x28+40+40 -fa "DejaVu Sans Mono" -fs 12 -bg "#1b2430" -fg "#e8f1f8" &
+
+sleep 2
+echo "[desktop] procs: xvfb=$(pgrep -c Xvfb || true) icewm=$(pgrep -c icewm || true) xterm=$(pgrep -c xterm || true)"
+cat /tmp/icewm.log 2>/dev/null | head -20
 
 echo "[desktop] x11vnc :5900"
 x11vnc -display :1 -forever -shared -nopw -rfbport 5900 -noxdamage -o /tmp/x11vnc.log &
