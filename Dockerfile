@@ -20,11 +20,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Chromium：容器里没有 namespace/GPU，必须关沙箱和 GPU，内存也小，参数写死在一个包装脚本里
 RUN apt-get update && apt-get install -y --no-install-recommends chromium \
- && rm -rf /var/lib/apt/lists/* \
- && printf '%s\n' '#!/bin/sh' \
-      'exec /usr/bin/chromium --no-sandbox --disable-gpu --disable-dev-shm-usage \' \
-      '  --disable-software-rasterizer --window-size=1280,800 --no-first-run \' \
-      '  --disable-features=Translate,ChromeWhatsNewUI "$@"' \
+ && rm -rf /var/lib/apt/lists/*
+
+# 容器里没有 namespace/GPU：必须关沙箱；绝不能加 --disable-software-rasterizer，
+# 否则没有 GPU 又没有软件光栅，页面就是纯白屏
+RUN printf '%s\n' '#!/bin/sh' \
+      'exec /usr/bin/chromium --no-sandbox --disable-dev-shm-usage \' \
+      '  --disable-gpu-sandbox --disable-features=Translate,ChromeWhatsNewUI \' \
+      '  --window-size=1280,800 --no-first-run "$@"' \
       > /usr/local/bin/chrome \
  && chmod +x /usr/local/bin/chrome
 
