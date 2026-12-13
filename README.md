@@ -1,24 +1,38 @@
 # Linux-volume
 
-一个开箱即用的**网页版 Linux 桌面**，部署在 [Hostless](https://hostless.cloud)。
+在 Hostless 上跑一台**网页版 Linux 桌面**：浏览器打开 `https://desktop.hostless.app`，就是一个跑在容器里的 Linux 桌面（Xvfb + icewm + x11vnc + noVNC），免绑卡、免费额度内。
 
-浏览器打开地址就是桌面：窗口可拖动，自带终端、文件管理器、Firefox。
+## 现状
 
-## 部署
+- 线上地址：https://desktop.hostless.app
+- 规格：Standard（0.5 vCPU / 1024 MB），免费额度内
+- 桌面组件：Xvfb（1440×900）+ icewm + urxvt 终端 + x11vnc + noVNC
+- 无持久盘：容器重启后 `/tmp` 里的东西全部清空
 
-1. Hostless 新建 app，选本仓库、分支 `main`；
-2. 端口填 `3000`；
-3. 想要数据不丢，给 app 挂一块磁盘到 `/config`。
+## 这套 Dockerfile 踩过的坑（都是实测结论）
 
-## 镜像
+1. **不能用 `lscr.io/linuxserver/webtop`**：它靠 s6-overlay 初始化，启动时要写 `/run/s6`，而 Hostless 的容器根文件系统是**只读**的，直接崩：
+   `s6-rmrf: fatal: unable to remove /run/s6: Read-only file system`
+   → 改成自己从 `debian:bookworm-slim` 装 Xvfb/icewm/x11vnc/noVNC。
+2. **端口必须读 `PORT`**：Hostless 注入 `PORT=8000`（私有地址 `http://desktop.internal:8000`），写死 3000 会导致健康检查（TCP 探针）一直不过、网关永远显示「Preparing your app」。`start.sh` 里用 `${PORT:-8000}`。
+3. **`ENV` 值带空格必须加引号**：`TITLE=Hostless Desktop` 会让 buildkit 报
+   `Syntax error - can't find = in "Desktop"`。
+4. **`xterm` 起不来**：Debian 的 xterm 在 root 下 spawn shell 时会调 `initgroups()`，容器禁止，报
+   `xterm: Error 28, errno 1: Operation not permitted / spawn: initgroups() failed`；
+   `setpriv` 降权又被 `allowPrivilegeEscalation=false` 挡掉 → 改用 **urxvt**（rxvt-unicode）。
+5. **壁纸要在 icewm 启动之后画**：`xsetroot -solid` 放在 icewm 前会被 icewm 的默认黑底盖掉。
+6. **可写目录只有 `/tmp`**：`HOME` 设成 `/tmp/home`，`XDG_RUNTIME_DIR` 设 `/tmp/xdg`。
 
-- 基础镜像：`lscr.io/linuxserver/webtop:alpine-icewm`
-- 桌面：icewm（轻量窗口管理器）
-- 远程桌面：noVNC（WebSocket 上的 VNC）
-- 端口：`3000`（HTTP）
+## 本地构建/调试
 
-## 注意
+```sh
+docker build -t webtop-lite .
+docker run --rm -p 8000:8000 -e PORT=8000 webtop-lite
+# 打开 http://localhost:8000
+```
 
-- 冷启动需要十几秒，第一次打开会等一会儿；
-- 免费实例 CPU 配额较小，操作会有延迟感；
-- 不挂磁盘的话，`/config` 里的改动在重启后清空。
+## 已知限制
+
+- 0.5 vCPU / 1 GB、无 GPU：只能跑终端和轻量 GUI，别指望浏览器、IDE。
+- 无持久盘：Hostless 挂盘需要绑定支付方式，安装的软件和文件重启就没了。想长期用，把东西写进 Dockerfile。
+- 空闲会被平台休眠，再次访问需要等 10～20 秒冷启动。
