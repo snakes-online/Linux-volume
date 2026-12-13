@@ -38,5 +38,8 @@ echo "-- chrome --"; /usr/local/bin/chrome --version 2>&1 | head -3
 echo "-- xterm log --"; cat /tmp/xterm.log 2>&1
 echo "-- windows --"; xwininfo -root -children 2>&1 | head -25
 echo "=== DIAG END ==="
+echo "-- df --"; df -h 2>&1 | head -10
+echo "-- mem --"; free -m 2>&1 | head -4
+echo "-- end2 --"
 
 wait
