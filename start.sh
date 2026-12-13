@@ -20,8 +20,11 @@ icewm >/tmp/icewm.log 2>&1 &
 sleep 3
 xsetroot -solid "#ABCDEF" || true
 
-# 用最小参数启动终端，避免 Xft/fontconfig 相关的问题
-xterm -geometry 96x28+60+60 -bg "#101820" -fg "#e8f1f8" -ls >/tmp/xterm.log 2>&1 &
+# 先放一个时钟，验证 X 客户端能显示（不依赖终端字体）
+xclock -geometry 200x200+1150+60 >/tmp/xclock.log 2>&1 &
+
+# 终端：显式用 Xft 字体，并用 -hold 保证窗口不因 shell 退出而关闭
+xterm -geometry 96x28+60+60 -fa "DejaVu Sans Mono" -fs 12 -bg "#101820" -fg "#e8f1f8" -hold >/tmp/xterm.log 2>&1 &
 sleep 3
 
 x11vnc -display :1 -forever -shared -nopw -rfbport 5900 -noxdamage -o /tmp/x11vnc.log >/dev/null 2>&1 &
@@ -31,11 +34,9 @@ websockify --web=/usr/share/novnc "$WEBPORT" 127.0.0.1:5900 >/tmp/websockify.log
 sleep 3
 
 echo "=== DIAG START ==="
-echo "-- ps --"; ps -ef 2>&1 | head -30
-echo "-- xterm log --"; tail -20 /tmp/xterm.log 2>&1
-echo "-- icewm log --"; tail -20 /tmp/icewm.log 2>&1
-echo "-- xvfb log --"; tail -10 /tmp/xvfb.log 2>&1
-echo "-- windows --"; xwininfo -root -children 2>&1 | tail -20
+echo "-- xterm log --"; cat /tmp/xterm.log 2>&1
+echo "-- xclock log --"; cat /tmp/xclock.log 2>&1
+echo "-- windows --"; xwininfo -root -children 2>&1 | head -25
 echo "=== DIAG END ==="
 
 wait
