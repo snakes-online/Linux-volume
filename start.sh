@@ -14,7 +14,7 @@ chmod 1777 /tmp/.X11-unix
 export XDG_RUNTIME_DIR=/tmp/xdg
 
 echo "[desktop] Xvfb :1 1440x900x24"
-Xvfb :1 -screen 0 1440x900x24 -nolisten tcp -ac &
+Xvfb :1 -screen 0 1440x900x24 -nolisten tcp -ac >/tmp/xvfb.log 2>&1 &
 sleep 2
 
 echo "[desktop] icewm"
@@ -25,14 +25,16 @@ sleep 3
 xsetroot -solid "#ABCDEF" && echo "[desktop] wallpaper ok" || echo "[desktop] xsetroot failed"
 
 echo "[desktop] xterm"
-xterm -geometry 96x28+40+40 -fa "DejaVu Sans Mono" -fs 12 -bg "#1b2430" -fg "#e8f1f8" &
+xterm -geometry 96x28+60+60 -fa "DejaVu Sans Mono" -fs 12 -bg "#101820" -fg "#e8f1f8" -T "欢迎" >/tmp/xterm.log 2>&1 &
+sleep 3
 
-sleep 2
-echo "[desktop] procs: xvfb=$(pgrep -c Xvfb || true) icewm=$(pgrep -c icewm || true) xterm=$(pgrep -c xterm || true)"
-cat /tmp/icewm.log 2>/dev/null | head -20
+echo "[desktop] ps:"; ps -ef 2>&1 | head -25
+echo "[desktop] xterm log:"; head -15 /tmp/xterm.log 2>&1
+echo "[desktop] icewm log:"; head -10 /tmp/icewm.log 2>&1
+echo "[desktop] windows:"; xwininfo -root -children 2>&1 | head -15
 
 echo "[desktop] x11vnc :5900"
-x11vnc -display :1 -forever -shared -nopw -rfbport 5900 -noxdamage -o /tmp/x11vnc.log &
+x11vnc -display :1 -forever -shared -nopw -rfbport 5900 -noxdamage -o /tmp/x11vnc.log >/dev/null 2>&1 &
 sleep 2
 
 echo "[desktop] noVNC/websockify :$WEBPORT (PORT=$PORT)"
