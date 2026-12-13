@@ -23,9 +23,8 @@ xsetroot -solid "#ABCDEF" || true
 
 # 容器安全策略不让 root 调 initgroups()，xterm 会因此退出；
 # 用 setpriv 降到普通用户 1000 运行即可绕开
-setpriv --reuid=1000 --regid=1000 --clear-groups \
-  xterm -geometry 100x30+80+80 -fa "DejaVu Sans Mono" -fs 12 \
-        -bg "#101820" -fg "#e8f1f8" >/tmp/xterm.log 2>&1 &
+urxvt -geometry 100x30+80+80 -fn "xft:DejaVu Sans Mono:size=12" \
+      -bg "#101820" -fg "#e8f1f8" >/tmp/xterm.log 2>&1 &
 sleep 3
 
 x11vnc -display :1 -forever -shared -nopw -rfbport 5900 -noxdamage -o /tmp/x11vnc.log >/dev/null 2>&1 &
